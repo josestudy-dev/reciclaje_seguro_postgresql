@@ -1,0 +1,46 @@
+# Base de datos local (SQLite3 - ya no se usa, pero por si acaso)
+*.db
+*.sqlite
+*.sqlite3
+
+# Variables de entorno (CLAVES SECRETAS)
+.env
+config_local.py
+
+# Entorno virtual Python
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Logs y respaldos
+*.log
+logs/
+backups/
+*.sql.backup
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencias
+node_modules/
+
+# Archivos generados
+uploads/comprobantes/*.pdf
+uploads/temp/*
+
+# Base de datos PostgreSQL (respaldos locales)
+*.dump
+*.backup

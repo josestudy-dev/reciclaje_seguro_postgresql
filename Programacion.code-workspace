@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"name": "a",
+			"path": "../../../PlatformIO/Projects/a"
+		},
+		{
+			"name": "Sistema de nivel de agua y caudalimetro",
+			"path": "../../Proyecto/Sistema de nivel de agua y caudalimetro"
+		}
+	],
+	"settings": {}
+}
