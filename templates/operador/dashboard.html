@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Operador - Karicuao{% endblock %}
+{% block content %}
+<h2>Panel del Operador</h2>
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-3 text-center">
+            <h3>{{ pesajes_hoy }}</h3>
+            <small class="text-muted">Pesajes Hoy</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3 text-center">
+            <h3>{{ total_pesajes }}</h3>
+            <small class="text-muted">Total Pesajes</small>
+        </div>
+    </div>
+</div>
+<div class="mt-4">
+    <a href="{{ url_for('operador.registrar_pesaje') }}" class="btn btn-success btn-lg">➕ Registrar Nuevo Pesaje</a>
+    <a href="{{ url_for('operador.mis_pesajes') }}" class="btn btn-outline-primary btn-lg">📋 Ver Mis Pesajes</a>
+</div>
+{% endblock %}

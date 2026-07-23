@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin - Karicuao{% endblock %}
+{% block content %}
+<h2>Panel de Administración</h2>
+<div class="row mt-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <h5>{{ stats.total_edificios }}</h5>
+            <small class="text-muted">Edificios</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <h5>{{ stats.total_usuarios }}</h5>
+            <small class="text-muted">Usuarios</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <h5>{{ stats.pesajes_hoy }}</h5>
+            <small class="text-muted">Pesajes Hoy</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <h5>${{ "%.2f"|format(stats.saldo_total) }}</h5>
+            <small class="text-muted">Saldo Total</small>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Acciones Rápidas</div>
+            <div class="card-body">
+                <a href="{{ url_for('admin.gestion_usuarios') }}" class="btn btn-outline-primary mb-2 w-100">Gestionar Usuarios</a>
+                <a href="{{ url_for('admin.gestion_retribuciones') }}" class="btn btn-outline-warning mb-2 w-100">
+                    Retribuciones {% if stats.retribuciones_pendientes > 0 %}({{ stats.retribuciones_pendientes }} pendientes){% endif %}
+                </a>
+                <a href="{{ url_for('admin.ver_pesajes') }}" class="btn btn-outline-success mb-2 w-100">Ver Pesajes</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

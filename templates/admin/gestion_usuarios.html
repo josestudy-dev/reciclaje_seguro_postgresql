@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Usuarios - Karicuao{% endblock %}
+{% block content %}
+<h2>Gestión de Usuarios</h2>
+
+<div class="card mt-3">
+    <div class="card-header">Crear Nuevo Usuario</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.crear_usuario') }}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="email" name="correo" class="form-control" placeholder="Correo" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="password" name="password" class="form-control" placeholder="Contraseña" required>
+                </div>
+                <div class="col-md-2">
+                    <select name="rol" class="form-select" required>
+                        {% for rol in roles %}
+                            {% if rol != 'super_usuario' %}
+                            <option value="{{ rol }}">{{ rol }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Crear</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-striped mt-4">
+    <thead>
+        <tr>
+            <th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último Acceso</th><th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.nombre }}</td>
+            <td>{{ u.correo }}</td>
+            <td><span class="badge bg-secondary">{{ u.rol }}</span></td>
+            <td>
+                <span class="badge bg-{{ 'success' if u.estado == 'activo' else 'danger' }}">
+                    {{ u.estado }}
+                </span>
+            </td>
+            <td>{{ u.ultimo_acceso.strftime('%Y-%m-%d %H:%M') if u.ultimo_acceso else 'Nunca' }}</td>
+            <td>
+                {% if u.rol != 'super_usuario' %}
+                <form method="POST" action="{{ url_for('admin.toggle_usuario', id=u.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-{{ 'warning' if u.estado == 'activo' else 'success' }}">
+                        {{ 'Desactivar' if u.estado == 'activo' else 'Activar' }}
+                    </button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

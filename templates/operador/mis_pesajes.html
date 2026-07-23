@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Mis Pesajes - Karicuao{% endblock %}
+{% block content %}
+<h2>Mis Pesajes Registrados</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Fecha</th><th>Edificio</th><th>Material</th><th>Peso (kg)</th><th>Costo (Bs)</th><th>Editado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pesajes %}
+        <tr>
+            <td>{{ p.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ p.edificio.nombre }}</td>
+            <td>{{ p.tipo_material.nombre }}</td>
+            <td>{{ p.peso_kg }}</td>
+            <td>${{ p.costo_calculado }}</td>
+            <td>{% if p.editado %}<<span class="badge bg-warning">Sí</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

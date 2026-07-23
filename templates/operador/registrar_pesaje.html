@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Registrar Pesaje - Karicuao{% endblock %}
+{% block content %}
+<h2>Registrar Pesaje</h2>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label>Edificio</label>
+                        <select name="edificio_id" class="form-select" required>
+                            <option value="">Seleccione...</option>
+                            {% for e in edificios %}
+                            <option value="{{ e.id }}">{{ e.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Tipo de Material</label>
+                        <select name="tipo_material_id" class="form-select" required>
+                            <option value="">Seleccione...</option>
+                            {% for t in tipos_material %}
+                            <option value="{{ t.id }}">{{ t.nombre }} (${{ t.precio_por_kg }}/kg)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Peso (kg)</label>
+                        <input type="number" step="0.01" name="peso_kg" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Observaciones</label>
+                        <textarea name="observaciones" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Guardar Pesaje</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

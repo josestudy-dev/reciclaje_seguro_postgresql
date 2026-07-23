@@ -17,7 +17,7 @@ from app.models.retribucion import Retribucion
 from app.models.log_auditoria import LogAuditoria
 from config import Config
 
-admin_bp = Blueprint('admin', _name_)
+admin_bp = Blueprint('admin', __name__)
 
 
 def requiere_admin(f):
