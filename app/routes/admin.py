@@ -163,16 +163,111 @@ def crear_edificio():
     flash(f'Edificio {nombre} creado con saldo inicial.', 'success')
     return redirect(url_for('admin.gestion_edificios'))
 
-
 @admin_bp.route('/edificios/editar/<int:id>', methods=['POST'])
 @requiere_admin
 def editar_edificio(id):
-    """Editar edificio"""
+    """Editar datos de un edificio"""
     edificio = Edificio.query.get_or_404(id)
-    edificio.nombre = request.form.get('nombre', edificio.nombre)
-    edificio.direccion = request.form.get('direccion', edificio.direccion)
+    
+    nombre_anterior = edificio.nombre
+    direccion_anterior = edificio.direccion
+    estado_anterior = edificio.estado
+    
+    edificio.nombre = request.form.get('nombre')
+    edificio.direccion = request.form.get('direccion')
+    edificio.estado = request.form.get('estado', 'activo')
+    
     db.session.commit()
-    flash('Edificio actualizado.', 'success')
+    
+    LogAuditoria.registrar(
+        accion='UPDATE',
+        tabla_afectada='edificios',
+        registro_id=edificio.id,
+        valor_anterior={'nombre': nombre_anterior, 'direccion': direccion_anterior, 'estado': estado_anterior},
+        valor_nuevo={'nombre': edificio.nombre, 'direccion': edificio.direccion, 'estado': edificio.estado},
+        usuario_id=session['usuario_id'],
+        request_obj=request
+    )
+    
+    flash(f'Edificio {edificio.nombre} actualizado correctamente.', 'success')
+    return redirect(url_for('admin.gestion_edificios'))
+
+
+@admin_bp.route('/edificios/desactivar/<int:id>', methods=['POST'])
+@requiere_admin
+def desactivar_edificio(id):
+    """Desactivar edificio"""
+    edificio = Edificio.query.get_or_404(id)
+    edificio.estado = 'inactivo'
+    db.session.commit()
+    
+    LogAuditoria.registrar(
+        accion='DELETE_LOGICO',
+        tabla_afectada='edificios',
+        registro_id=edificio.id,
+        valor_anterior={'estado': 'activo'},
+        valor_nuevo={'estado': 'inactivo'},
+        usuario_id=session['usuario_id'],
+        request_obj=request
+    )
+    
+    flash(f'Edificio {edificio.nombre} desactivado.', 'warning')
+    return redirect(url_for('admin.gestion_edificios'))
+
+
+@admin_bp.route('/edificios/activar/<int:id>', methods=['POST'])
+@requiere_admin
+def activar_edificio(id):
+    """Reactivar edificio"""
+    edificio = Edificio.query.get_or_404(id)
+    edificio.estado = 'activo'
+    db.session.commit()
+    
+    LogAuditoria.registrar(
+        accion='UPDATE',
+        tabla_afectada='edificios',
+        registro_id=edificio.id,
+        valor_anterior={'estado': 'inactivo'},
+        valor_nuevo={'estado': 'activo'},
+        usuario_id=session['usuario_id'],
+        request_obj=request
+    )
+    
+    flash(f'Edificio {edificio.nombre} reactivado.', 'success')
+    return redirect(url_for('admin.gestion_edificios'))
+
+
+@admin_bp.route('/edificios/<int:id>/lideres', methods=['POST'])
+@requiere_admin
+def agregar_lider(id):
+    """Agregar lider a un edificio"""
+    edificio = Edificio.query.get_or_404(id)
+    
+    lider = Lider(
+        nombre=request.form.get('nombre'),
+        telefono=request.form.get('telefono'),
+        correo=request.form.get('correo'),
+        tipo=request.form.get('tipo'),
+        edificio_id=id
+    )
+    
+    db.session.add(lider)
+    db.session.commit()
+    
+    LogAuditoria.registrar(
+        accion='INSERT',
+        tabla_afectada='lideres',
+        registro_id=lider.id,
+        valor_nuevo={
+            'nombre': lider.nombre,
+            'tipo': lider.tipo,
+            'edificio_id': id
+        },
+        usuario_id=session['usuario_id'],
+        request_obj=request
+    )
+    
+    flash(f'Lider {lider.nombre} agregado al {edificio.nombre}.', 'success')
     return redirect(url_for('admin.gestion_edificios'))
 
 

@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Edificios - Karicuao{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-building"></i> Gestión de Edificios</h2>
+            <p class="text-muted mb-0">Administra los edificios de la comunidad Karicuao, sus líderes y saldos.</p>
+        </div>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalCrearEdificio">
+            <i class="bi bi-plus-lg"></i> Nuevo Edificio
+        </button>
+    </div>
+
+    <!-- Tarjetas de Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Total Edificios</h6>
+                            <h3 class="text-primary">{{ edificios|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-buildings fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Activos</h6>
+                            <h3 class="text-success">{{ edificios|selectattr('estado','equalto','activo')|list|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Inactivos</h6>
+                            <h3 class="text-warning">{{ edificios|selectattr('estado','equalto','inactivo')|list|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-pause-circle fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Saldo Total</h6>
+                            <h3 class="text-info">
+                                ${{ "%.2f"|format(edificios|map(attribute='saldo.saldo_actual')|sum|default(0, true)) }}
+                            </h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-cash-stack fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="buscarEdificio" class="form-control" placeholder="Buscar por nombre o dirección...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="filtroEstado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="col-md-5 text-end">
+                    <button class="btn btn-outline-secondary" onclick="limpiarFiltros()">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="exportarTabla()">
+                        <i class="bi bi-download"></i> Exportar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Edificios -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Listado de Edificios</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle" id="tablaEdificios">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-end">Saldo Actual</th>
+                            <th class="text-end">Total Acumulado</th>
+                            <th class="text-center">Líderes</th>
+                            <th class="text-center">Pesajes</th>
+                            <th class="text-center" style="width: 200px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for edificio in edificios %}
+                        <tr data-estado="{{ edificio.estado }}" data-nombre="{{ edificio.nombre|lower }}" data-direccion="{{ edificio.direccion|lower }}">
+                            <td><span class="badge bg-secondary">#{{ edificio.id }}</span></td>
+                            <td><strong>{{ edificio.nombre }}</strong></td>
+                            <td><small class="text-muted">{{ edificio.direccion or 'Sin dirección' }}</small></td>
+                            <td class="text-center">
+                                {% if edificio.estado == 'activo' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold text-success">
+                                ${{ "%.2f"|format(edificio.saldo.saldo_actual|default(0, true)) }}
+                            </td>
+                            <td class="text-end text-muted">
+                                ${{ "%.2f"|format(edificio.saldo.total_acumulado|default(0, true)) }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ edificio.lideres|list|length }}</span>
+                                <button class="btn btn-sm btn-outline-info ms-1" onclick="verLideres({{ edificio.id }})" title="Ver líderes">
+                                    <i class="bi bi-people"></i>
+                                </button>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary">{{ edificio.pesajes|list|length }}</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" onclick="verDetalle({{ edificio.id }})" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-warning" onclick="editarEdificio({{ edificio.id }}, '{{ edificio.nombre }}', '{{ edificio.direccion or '' }}', '{{ edificio.estado }}')" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    {% if edificio.estado == 'activo' %}
+                                    <button class="btn btn-outline-danger" onclick="confirmarDesactivar({{ edificio.id }}, '{{ edificio.nombre }}')" title="Desactivar">
+                                        <i class="bi bi-toggle-off"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-success" onclick="confirmarActivar({{ edificio.id }}, '{{ edificio.nombre }}')" title="Activar">
+                                        <i class="bi bi-toggle-on"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-1"></i>
+                                <p class="mt-2">No hay edificios registrados.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALES ==================== -->
+
+<!-- Modal: Crear Edificio -->
+<div class="modal fade" id="modalCrearEdificio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('admin.crear_edificio') }}" method="POST">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-plus-lg"></i> Nuevo Edificio</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre del Edificio *</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Ej: Edificio 01" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Dirección</label>
+                        <textarea name="direccion" class="form-control" rows="2" placeholder="Calle, avenida, referencias..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Crear Edificio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Editar Edificio -->
+<div class="modal fade" id="modalEditarEdificio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formEditar" method="POST">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title"><i class="bi bi-pencil"></i> Editar Edificio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre del Edificio *</label>
+                        <input type="text" name="nombre" id="editNombre" class="form-control" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Dirección</label>
+                        <textarea name="direccion" id="editDireccion" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Estado</label>
+                        <select name="estado" id="editEstado" class="form-select">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-check-lg"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Ver Detalle -->
+<div class="modal fade" id="modalDetalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-eye"></i> Detalle del Edificio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="contenidoDetalle">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Líderes del Edificio -->
+<div class="modal fade" id="modalLideres" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-people"></i> Líderes del Consejo Comunal</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="listaLideres" class="mb-3">
+                    <!-- Se llena dinámicamente -->
+                </div>
+                <hr>
+                <h6 class="fw-bold"><i class="bi bi-person-plus"></i> Agregar Nuevo Líder</h6>
+                <form id="formAgregarLider" method="POST">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="telefono" class="form-control" placeholder="Teléfono">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="email" name="correo" class="form-control" placeholder="Correo">
+                        </div>
+                        <div class="col-md-2">
+                            <select name="tipo" class="form-select" required>
+                                <option value="lider_1">Líder 1</option>
+                                <option value="lider_2">Líder 2</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-end">
+                        <button type="submit" class="btn btn-info text-white"><i class="bi bi-plus-lg"></i> Agregar Líder</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formularios ocultos para Activar/Desactivar -->
+<form id="formActivar" method="POST" style="display:none;"></form>
+<form id="formDesactivar" method="POST" style="display:none;"></form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Datos de edificios para uso en JS
+const edificiosData = {
+    {% for e in edificios %}
+    {{ e.id }}: {
+        nombre: "{{ e.nombre }}",
+        direccion: "{{ e.direccion or '' }}",
+        estado: "{{ e.estado }}",
+        creado: "{{ e.creado_en.strftime('%d/%m/%Y %H:%M') if e.creado_en else 'N/A' }}",
+        saldo_actual: {{ e.saldo.saldo_actual|default(0, true) }},
+        total_acumulado: {{ e.saldo.total_acumulado|default(0, true) }},
+        total_retribuido: {{ e.saldo.total_retribuido|default(0, true) }},
+        lideres: [
+            {% for l in e.lideres %}
+            { nombre: "{{ l.nombre }}", telefono: "{{ l.telefono or '' }}", correo: "{{ l.correo or '' }}", tipo: "{{ l.tipo }}" },
+            {% endfor %}
+        ],
+        pesajes_count: {{ e.pesajes|list|length }},
+        retribuciones_count: {{ e.retribuciones|list|length }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
+// Búsqueda en tiempo real
+document.getElementById('buscarEdificio').addEventListener('keyup', function() {
+    const texto = this.value.toLowerCase();
+    const filas = document.querySelectorAll('#tablaEdificios tbody tr');
+    filas.forEach(fila => {
+        const nombre = fila.getAttribute('data-nombre');
+        const direccion = fila.getAttribute('data-direccion');
+        if (nombre.includes(texto) || direccion.includes(texto)) {
+            fila.style.display = '';
+        } else {
+            fila.style.display = 'none';
+        }
+    });
+});
+
+// Filtro por estado
+document.getElementById('filtroEstado').addEventListener('change', function() {
+    const estado = this.value;
+    const filas = document.querySelectorAll('#tablaEdificios tbody tr');
+    filas.forEach(fila => {
+        if (!estado || fila.getAttribute('data-estado') === estado) {
+            fila.style.display = '';
+        } else {
+            fila.style.display = 'none';
+        }
+    });
+});
+
+function limpiarFiltros() {
+    document.getElementById('buscarEdificio').value = '';
+    document.getElementById('filtroEstado').value = '';
+    const filas = document.querySelectorAll('#tablaEdificios tbody tr');
+    filas.forEach(fila => fila.style.display = '');
+}
+
+// Editar edificio
+function editarEdificio(id, nombre, direccion, estado) {
+    document.getElementById('formEditar').action = /admin/edificios/editar/${id};
+    document.getElementById('editNombre').value = nombre;
+    document.getElementById('editDireccion').value = direccion;
+    document.getElementById('editEstado').value = estado;
+    new bootstrap.Modal(document.getElementById('modalEditarEdificio')).show();
+}
+
+// Ver detalle
+function verDetalle(id) {
+    const e = edificiosData[id];
+    if (!e) return;
+
+    const html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="text-primary">${e.nombre}</h5>
+                <p class="text-muted"><i class="bi bi-geo-alt"></i> ${e.direccion || 'Sin dirección'}</p>
+                <p><strong>Estado:</strong> ${e.estado === 'activo' 
+                    ? '<span class="badge bg-success">Activo</span>' 
+                    : '<span class="badge bg-secondary">Inactivo</span>'}</p>
+                <p><strong>Creado:</strong> ${e.creado}</p>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="card-title">Resumen Financiero</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><strong>Saldo Actual:</strong> <span class="text-success fw-bold">$${e.saldo_actual.toFixed(2)}</span></li>
+                            <li><strong>Total Acumulado:</strong> $${e.total_acumulado.toFixed(2)}</li>
+                            <li><strong>Total Retribuido:</strong> $${e.total_retribuido.toFixed(2)}</li>
+                            <li><strong>Pesajes registrados:</strong> ${e.pesajes_count}</li>
+                            <li><strong>Retribuciones:</strong> ${e.retribuciones_count}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <h6><i class="bi bi-people"></i> Líderes (${e.lideres.length})</h6>
+        ${e.lideres.length > 0 ? `
+            <div class="row">
+                ${e.lideres.map(l => `
+                    <div class="col-md-6 mb-2">
+                        <div class="card">
+                            <div class="card-body py-2">
+                                <strong>${l.nombre}</strong> <span class="badge bg-secondary">${l.tipo}</span><br>
+                                <small class="text-muted">
+                                    ${l.telefono ? `<i class="bi bi-telephone"></i> ${l.telefono} ` : ''}
+                                    ${l.correo ? <i class="bi bi-envelope"></i> ${l.correo} : ''}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        ` : '<p class="text-muted">No hay líderes registrados.</p>'}
+    `;
+    document.getElementById('contenidoDetalle').innerHTML = html;
+    new bootstrap.Modal(document.getElementById('modalDetalle')).show();
+}
+
+// Ver líderes
+function verLideres(id) {
+    const e = edificiosData[id];
+    if (!e) return;
+
+    let html = '';
+    if (e.lideres.length > 0) {
+        html = `<div class="table-responsive"><table class="table table-sm">
+            <thead><tr><th>Nombre</th><th>Tipo</th><th>Teléfono</th><th>Correo</th></tr></thead>
+            <tbody>`;
+        e.lideres.forEach(l => {
+            html += `<tr>
+                <td>${l.nombre}</td>
+                <td><span class="badge bg-info">${l.tipo}</span></td>
+                <td>${l.telefono || '-'}</td>
+                <td>${l.correo || '-'}</td>
+            </tr>`;
+        });
+        html += '</tbody></table></div>';
+    } else {
+        html = '<div class="alert alert-info">Este edificio no tiene líderes registrados.</div>';
+    }
+    document.getElementById('listaLideres').innerHTML = html;
+    document.getElementById('formAgregarLider').action = /admin/edificios/${id}/lideres;
+    new bootstrap.Modal(document.getElementById('modalLideres')).show();
+}
+
+// Confirmaciones
+function confirmarDesactivar(id, nombre) {
+    if (confirm(¿Está seguro de desactivar el edificio "${nombre}"?\n\nLos pesajes y retribuciones asociadas se mantendrán, pero no se podrán registrar nuevas operaciones.)) {
+        const form = document.getElementById('formDesactivar');
+        form.action = /admin/edificios/desactivar/${id};
+        form.submit();
+    }
+}
+
+function confirmarActivar(id, nombre) {
+    if (confirm(¿Desea activar nuevamente el edificio "${nombre}"?)) {
+        const form = document.getElementById('formActivar');
+        form.action = /admin/edificios/activar/${id};
+        form.submit();
+    }
+}
+
+// Exportar tabla simple
+function exportarTabla() {
+    let csv = 'ID,Nombre,Direccion,Estado,Saldo Actual,Total Acumulado\n';
+    Object.values(edificiosData).forEach(e => {
+        csv += ${e.nombre},${e.direccion},${e.estado},${e.saldo_actual},${e.total_acumulado}\n;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'edificios_karicuao.csv';
+    a.click();
+}
+</script>
+{% endblock %}

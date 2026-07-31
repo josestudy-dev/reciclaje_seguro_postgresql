@@ -76,7 +76,7 @@ class ProductionConfig(Config):
 class TestingConfig(Config):
     """Configuracion para pruebas"""
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'postgresql://postgres:@localhost:5432/reciclaje_seguro_test'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://neondb_owner:npg_W2LCizoJqT4h@ep-icy-violet-acoo4z0c-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require'
     WTF_CSRF_ENABLED = False
 
 

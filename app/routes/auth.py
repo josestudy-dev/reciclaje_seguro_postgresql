@@ -10,7 +10,7 @@ from app.models.usuario import Usuario
 from app.models.log_auditoria import LogAuditoria
 from config import Config
 
-auth_bp = Blueprint('auth', __name__)
+auth_bp = Blueprint('auth', __name__, template_folder='../templates')
 
 
 @auth_bp.route('/')
