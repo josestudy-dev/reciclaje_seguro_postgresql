@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Materiales - Karicuao{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Tipos de Material</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalCrearMaterial">
+        + Nuevo Material
+    </button>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Precio por kg</th>
+                    <th>Estado</th>
+                    <th>Creado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tipo in tipos %}
+                <tr>
+                    <td>{{ tipo.id }}</td>
+                    <td><strong>{{ tipo.nombre }}</strong></td>
+                    <td>${{ "%.2f"|format(tipo.precio_por_kg|float) }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if tipo.estado == 'activo' else 'secondary' }}">
+                            {{ tipo.estado }}
+                        </span>
+                    </td>
+                    <td>{{ tipo.creado_en.strftime('%d/%m/%Y') if tipo.creado_en else 'N/A' }}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ tipo.id }}">
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No hay tipos de material registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Crear Material -->
+<div class="modal fade" id="modalCrearMaterial" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.crear_tipo_material') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Tipo de Material</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Precio por kg ($)</label>
+                        <input type="number" step="0.01" name="precio_por_kg" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modales: Editar Material -->
+{% for tipo in tipos %}
+<div class="modal fade" id="modalEditar{{ tipo.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.editar_tipo_material', id=tipo.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar {{ tipo.nombre }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Precio por kg ($)</label>
+                        <input type="number" step="0.01" name="precio_por_kg" class="form-control" 
+                               value="{{ tipo.precio_por_kg }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

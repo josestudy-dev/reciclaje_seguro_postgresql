@@ -26,7 +26,12 @@ class Usuario(db.Model):
 
     # Relaciones
     pesajes_registrados = db.relationship('Pesaje', backref='operador', lazy='dynamic')
-    retribuciones_aprobadas = db.relationship('Retribucion', backref='aprobador', lazy='dynamic')
+    retribuciones_aprobadas = db.relationship(
+    'Retribucion',
+    foreign_keys='Retribucion.aprobada_por',
+    backref='aprobador',
+    lazy='dynamic'
+)
     logs = db.relationship('LogAuditoria', backref='usuario', lazy='dynamic')
 
     def set_password(self, password):

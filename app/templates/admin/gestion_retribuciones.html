@@ -1,2 +1,107 @@
-{% extends "base.html" %}{% block title %}Retribuciones - Karicuao{% endblock %}
-{% block content %}<<h2>Retribuciones</h2><div class="alert alert-info">En construcción: aprobar/ejecutar retribuciones.</div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}Retribuciones - Karicuao{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Retribuciones</h2>
+</div>
+
+<!-- Filtros -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Filtrar por estado</label>
+                <select name="estado" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    <option value="solicitada" {% if estado_filtro == 'solicitada' %}selected{% endif %}>Solicitadas</option>
+                    <option value="aprobada" {% if estado_filtro == 'aprobada' %}selected{% endif %}>Aprobadas</option>
+                    <option value="ejecutada" {% if estado_filtro == 'ejecutada' %}selected{% endif %}>Ejecutadas</option>
+                    <option value="rechazada" {% if estado_filtro == 'rechazada' %}selected{% endif %}>Rechazadas</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('admin.gestion_retribuciones') }}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Edificio</th>
+                    <th>Monto</th>
+                    <th>Servicio</th>
+                    <th>Estado</th>
+                    <th>Solicitada</th>
+                    <th>Solicitante</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in retribuciones %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>
+                        {% if r.edificio %}
+                            {{ r.edificio.nombre }}
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>${{ "%.2f"|format(r.monto|float) }}</strong></td>
+                    <td>{{ r.tipo_servicio }}</td>
+                    <td>
+                        {% if r.estado == 'solicitada' %}
+                            <span class="badge bg-warning text-dark">Solicitada</span>
+                        {% elif r.estado == 'aprobada' %}
+                            <span class="badge bg-info">Aprobada</span>
+                        {% elif r.estado == 'ejecutada' %}
+                            <span class="badge bg-success">Ejecutada</span>
+                        {% elif r.estado == 'rechazada' %}
+                            <span class="badge bg-danger">Rechazada</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.fecha_solicitud.strftime('%d/%m/%Y') if r.fecha_solicitud else 'N/A' }}</td>
+                    <td>
+                        {% if r.solicitante %}
+                            {{ r.solicitante.nombre }}
+                        {% else %}
+                            <span class="text-muted">Sistema</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if r.estado == 'solicitada' %}
+                            <form method="POST" action="{{ url_for('admin.aprobar_retribucion', id=r.id) }}" class="d-inline" onsubmit="return confirm('¿Aprobar esta retribución por ${{ r.monto }}?')">
+                                <button type="submit" class="btn btn-sm btn-success">Aprobar</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.rechazar_retribucion', id=r.id) }}" class="d-inline" onsubmit="return confirm('¿Rechazar esta retribución?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
+                            </form>
+                        {% elif r.estado == 'aprobada' %}
+                            <form method="POST" action="{{ url_for('admin.ejecutar_retribucion', id=r.id) }}" class="d-inline" onsubmit="return confirm('¿Ejecutar y descontar ${{ r.monto }} del saldo del edificio?')">
+                                <button type="submit" class="btn btn-sm btn-primary">Ejecutar</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No hay retribuciones registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

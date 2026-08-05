@@ -1,2 +1,147 @@
-{% extends "base.html" %}{% block title %}Pesajes - Karicuao{% endblock %}
-{% block content %}<<h2>Todos los Pesajes</h2><div class="alert alert-info">En construcción: filtrar pesajes.</div>{% endblock %}
+{% extends "base.html" %}
+
+{% block title %}Pesajes - Karicuao{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-scale"></i> Todos los Pesajes</h2>
+        <span class="badge bg-secondary fs-6">{{ pesajes|length }} registros mostrados</span>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <i class="bi bi-funnel"></i> <strong>Filtrar Pesajes</strong>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin.ver_pesajes') }}" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="inicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="inicio" name="inicio" 
+                           value="{{ fecha_inicio }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="fin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fin" name="fin" 
+                           value="{{ fecha_fin }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="edificio_id" class="form-label">Edificio</label>
+                    <select class="form-select" id="edificio_id" name="edificio_id">
+                        <option value="">-- Todos los edificios --</option>
+                        {% for edificio in edificios %}
+                        <option value="{{ edificio.id }}" 
+                            {% if edificio_id == edificio.id %}selected{% endif %}>
+                            {{ edificio.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    <a href="{{ url_for('admin.ver_pesajes') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Pesajes -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha / Hora</th>
+                            <th>Edificio</th>
+                            <th>Material</th>
+                            <th class="text-end">Peso (kg)</th>
+                            <th class="text-end">Costo</th>
+                            <th>Operador</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pesajes %}
+                        <tr>
+                            <td><span class="text-muted">#{{ p.id }}</span></td>
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ p.fecha_hora.strftime('%d/%m/%Y') }}
+                                </span><br>
+                                <small class="text-muted">
+                                    {{ p.fecha_hora.strftime('%H:%M') }}
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    {{ p.edificio.nombre if p.edificio else 'N/A' }}
+                                </span>
+                            </td>
+                            <td>{{ p.tipo_material.nombre if p.tipo_material else 'N/A' }}</td>
+                            <td class="text-end fw-bold">{{ "%.2f"|format(p.peso_kg) }}</td>
+                            <td class="text-end text-success fw-bold">
+                                ${{ "{:,.2f}".format(p.costo) if p.costo else '0.00' }}
+                            </td>
+                            <td>
+                                <i class="bi bi-person-circle text-secondary"></i>
+                                {{ p.operador.nombre_completo if p.operador else p.operador.username if p.operador else 'Sistema' }}
+                            </td>
+                            <td class="text-center">
+                                {% if p.estado == 'activo' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Activo
+                                    </span>
+                                {% elif p.estado == 'editado' %}
+                                    <span class="badge bg-warning text-dark" 
+                                          title="Editado por: {{ p.editado_por }} el {{ p.fecha_edicion.strftime('%d/%m/%Y %H:%M') if p.fecha_edicion else '' }}">
+                                        <i class="bi bi-pencil-square"></i> Editado
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ p.estado|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('admin.ver_pesaje', id=p.id) }}" 
+                                   class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin.editar_pesaje', id=p.id) }}" 
+                                   class="btn btn-sm btn-outline-warning" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                No se encontraron pesajes con los filtros aplicados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-group-divider">
+                        <tr class="table-light fw-bold">
+                            <td colspan="4" class="text-end">Totales filtrados:</td>
+                            <td class="text-end">{{ "%.2f"|format(pesajes|sum(attribute='peso_kg')) }} kg</td>
+                            <td class="text-end text-success">
+                                ${{ "{:,.2f}".format(pesajes|sum(attribute='costo')) }}
+                            </td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -161,3 +161,4 @@ def ver_usuarios():
     """Ver usuarios del sistema - SOLO LECTURA, no puede crear/editar/eliminar"""
     usuarios = Usuario.query.all()
     return render_template('auditor/usuarios.html', usuarios=usuarios)
+

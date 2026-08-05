@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Logs de Auditoría - Super Usuario{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-journal-text"></i> Logs de Auditoría del Sistema</h2>
+        <a href="{{ url_for('superuser.panel') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-dark text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ stats.total_logs }}</h4>
+                    <small>Total Logs</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ stats.logs_hoy }}</h4>
+                    <small>Logs Hoy</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ stats.login_exitosos_hoy }}</h4>
+                    <small>Login OK Hoy</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ stats.login_fallidos_hoy }}</h4>
+                    <small>Login Fallidos Hoy</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light"><i class="bi bi-funnel"></i> Filtros</div>
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Acción</label>
+                    <select name="accion" class="form-select">
+                        <option value="">Todas</option>
+                        {% for a in acciones %}
+                        <option value="{{ a }}" {% if a == accion_filtro %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Tabla</label>
+                    <select name="tabla" class="form-select">
+                        <option value="">Todas</option>
+                        {% for t in tablas %}
+                        <option value="{{ t }}" {% if t == tabla_filtro %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="usuario" class="form-control" value="{{ usuario_filtro or '' }}" placeholder="ID o nombre">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Desde</label>
+                    <input type="date" name="fecha_desde" class="form-control" value="{{ fecha_desde }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Hasta</label>
+                    <input type="date" name="fecha_hasta" class="form-control" value="{{ fecha_hasta }}">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+                    <a href="{{ url_for('superuser.logs_auditoria') }}" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Tabla</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.fecha_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>{{ log.usuario.nombre if log.usuario else 'Sistema' }}</td>
+                        <td><span class="badge bg-primary">{{ log.accion }}</span></td>
+                        <td><small class="text-muted">{{ log.tabla_afectada or '-' }}</small></td>
+                        <td><small>{{ log.detalle or '-' }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No hay logs.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-muted">Mostrando {{ logs|length }} registros (máx. 1000)</div>
+    </div>
+</div>
+{% endblock %}

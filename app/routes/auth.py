@@ -4,11 +4,11 @@ Rutas de Autenticacion - PostgreSQL
 """
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-from datetime import datetime
 from app import db
 from app.models.usuario import Usuario
 from app.models.log_auditoria import LogAuditoria
 from config import Config
+from datetime import datetime
 
 auth_bp = Blueprint('auth', __name__, template_folder='../templates')
 

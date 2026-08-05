@@ -435,17 +435,34 @@ def ver_pesajes():
 @requiere_admin
 def reportes():
     """Reportes estadísticos"""
+    
+    # Top 5 edificios por costo
     top_edificios = db.session.query(
         Edificio.nombre,
         func.sum(Pesaje.peso_kg).label('total_kg'),
         func.sum(Pesaje.costo_calculado).label('total_bs')
-    ).join(Pesaje).group_by(Edificio.id).order_by(func.sum(Pesaje.costo_calculado).desc()).limit(5).all()
+    ).join(Pesaje).group_by(Edificio.id)\
+     .order_by(func.sum(Pesaje.costo_calculado).desc()).limit(5).all()
 
+    # Distribución por material
     por_material = db.session.query(
         TipoMaterial.nombre,
         func.sum(Pesaje.peso_kg).label('total_kg')
     ).join(Pesaje).group_by(TipoMaterial.id).all()
 
+    # Totales generales
+    total_pesajes = db.session.query(func.count(Pesaje.id)).scalar() or 0
+    total_kg = db.session.query(func.sum(Pesaje.peso_kg)).scalar() or 0
+    total_costo = db.session.query(func.sum(Pesaje.costo_calculado)).scalar() or 0
+
+    # Últimos 5 pesajes
+    ultimos_pesajes = Pesaje.query.order_by(
+        Pesaje.fecha_hora.desc()).limit(5).all()
+
     return render_template('admin/reportes.html',
-                         top_edificios=top_edificios,
-                         por_material=por_material)
+                           top_edificios=top_edificios,
+                           por_material=por_material,
+                           total_pesajes=total_pesajes,
+                           total_kg=total_kg,
+                           total_costo=total_costo,
+                           ultimos_pesajes=ultimos_pesajes)

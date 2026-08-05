@@ -3,15 +3,17 @@ scripts/init_db.py
 Inicializar base de datos con datos de prueba
 PostgreSQL
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import db, create_app
 from app.models.usuario import Usuario
 from app.models.edificio import Edificio, Lider
 from app.models.tipo_material import TipoMaterial
 from app.models.saldo import Saldo
-from datetime import datetime
 from config import Config
-
+from datetime import datetime
 
 def inicializar_base_datos():
     """Crear tablas e insertar datos iniciales"""
@@ -96,8 +98,7 @@ def inicializar_base_datos():
         print(f"  {len(usuarios_karicuao)} usuarios de Karicuao creados")
 
         print("Base de datos inicializada exitosamente!")
-        print("
-IMPORTANTE: Cambiar las contrasenas de los usuarios iniciales")
+        print("\nIMPORTANTE: Cambiar las contrasenas de los usuarios iniciales")
         print("Super Usuario debe crearse con: python run.py create_superuser")
 
 
